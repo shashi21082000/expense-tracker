@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect
 from collections import defaultdict
 import mysql.connector
+import os
 
 app = Flask(__name__)
 
@@ -10,13 +11,13 @@ SALARY = {
     "Komal": 72000
 }
 
-# 🔌 MySQL Connection (Railway)
+# 🔌 MySQL Connection (using ENV variables)
 conn = mysql.connector.connect(
-    host="monorail.proxy.rlwy.net",
-    user="root",
-    password="Shashi@2108",  # 🔴 REPLACE THIS
-    database="railway",
-    port=59696
+    host=os.environ.get("MYSQLHOST"),
+    user=os.environ.get("MYSQLUSER"),
+    password=os.environ.get("MYSQLPASSWORD"),
+    database=os.environ.get("MYSQLDATABASE"),
+    port=int(os.environ.get("MYSQLPORT"))
 )
 
 cursor = conn.cursor()

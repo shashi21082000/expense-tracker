@@ -5,13 +5,7 @@ import os
 
 app = Flask(__name__)
 
-# 💰 Salary data
-SALARY = {
-    "Shashikant": 38000,
-    "Komal": 72000
-}
-
-# 🔌 MySQL Connection (using ENV variables)
+# 🔗 MySQL Connection (from ENV variables)
 conn = mysql.connector.connect(
     host=os.environ.get("MYSQLHOST"),
     user=os.environ.get("MYSQLUSER"),
@@ -20,9 +14,15 @@ conn = mysql.connector.connect(
     port=int(os.environ.get("MYSQLPORT"))
 )
 
-cursor = conn.cursor()
+cursor = conn.cursor(dictionary=True)
 
-# 🤖 AI Insights
+# 💰 Salary Data
+SALARY = {
+    "Shashikant": 38000,
+    "Komal": 72000
+}
+
+# 📊 Insights Function
 def generate_insights(category_data, person_data, total_income, total_expense):
     insights = []
 
@@ -53,7 +53,6 @@ def generate_insights(category_data, person_data, total_income, total_expense):
     emi = category_data.get("EMI", 0)
     if emi > 0:
         emi_percent = (emi / total_income) * 100
-
         if emi_percent > 40:
             insights.append("🔴 EMI too high!")
         elif emi_percent > 25:
@@ -63,63 +62,44 @@ def generate_insights(category_data, person_data, total_income, total_expense):
 
     return insights
 
-# 🏠 HOME
+# 🏠 Home Route
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
-        cursor.execute("""
-        INSERT INTO expenses (date, name, type, category, item, amount)
-        VALUES (%s, %s, %s, %s, %s, %s)
-        """, (
+        data = (
             request.form["date"],
             request.form["name"],
             request.form["type"],
             request.form["category"],
             request.form["item"],
             float(request.form["amount"])
-        ))
+        )
+
+        cursor.execute("""
+            INSERT INTO expenses (date, name, type, category, item, amount)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, data)
+
         conn.commit()
         return redirect("/")
 
-    cursor.execute("SELECT date, name, type, category, item, amount FROM expenses")
-    rows = cursor.fetchall()
-
-    expenses = []
-    for r in rows:
-        expenses.append({
-            "date": r[0],
-            "name": r[1],
-            "type": r[2],
-            "category": r[3],
-            "item": r[4],
-            "amount": r[5]
-        })
+    cursor.execute("SELECT * FROM expenses")
+    expenses = cursor.fetchall()
 
     return render_template("index.html", expenses=expenses)
 
-# 📊 DASHBOARD
+# 📊 Dashboard Route
 @app.route("/dashboard")
 def dashboard():
-    cursor.execute("SELECT date, name, type, category, item, amount FROM expenses")
-    rows = cursor.fetchall()
-
-    expenses = []
-    for r in rows:
-        expenses.append({
-            "date": r[0],
-            "name": r[1],
-            "type": r[2],
-            "category": r[3],
-            "item": r[4],
-            "amount": r[5]
-        })
+    cursor.execute("SELECT * FROM expenses")
+    expenses = cursor.fetchall()
 
     category_data = defaultdict(float)
     person_data = defaultdict(float)
 
     for exp in expenses:
-        category_data[exp["category"]] += float(exp["amount"])
-        person_data[exp["name"]] += float(exp["amount"])
+        category_data[exp["category"]] += exp["amount"]
+        person_data[exp["name"]] += exp["amount"]
 
     total_income = sum(SALARY.values())
     total_expense = sum(person_data.values())
@@ -137,6 +117,7 @@ def dashboard():
         insights=insights
     )
 
-# 🚀 RUN
+# 🚀 Run App (IMPORTANT FOR RENDER)
 if __name__ == "__main__":
-    app.run()
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)

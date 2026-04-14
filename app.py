@@ -10,12 +10,13 @@ SALARY = {
     "Komal": 72000
 }
 
-# 🔌 MySQL Connection
+# 🔌 MySQL Connection (Railway)
 conn = mysql.connector.connect(
-    host="localhost",
+    host="monorail.proxy.rlwy.net",
     user="root",
-    password="Shashi@2108",
-    database="expense_tracker"
+    password="Shashi@2108",  # 🔴 REPLACE THIS
+    database="railway",
+    port=59696
 )
 
 cursor = conn.cursor()
@@ -61,7 +62,7 @@ def generate_insights(category_data, person_data, total_income, total_expense):
 
     return insights
 
-# 🏠 HOME ROUTE
+# 🏠 HOME
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
@@ -77,10 +78,8 @@ def index():
             float(request.form["amount"])
         ))
         conn.commit()
-
         return redirect("/")
 
-    # Fetch data
     cursor.execute("SELECT date, name, type, category, item, amount FROM expenses")
     rows = cursor.fetchall()
 
@@ -97,7 +96,7 @@ def index():
 
     return render_template("index.html", expenses=expenses)
 
-# 📊 DASHBOARD ROUTE
+# 📊 DASHBOARD
 @app.route("/dashboard")
 def dashboard():
     cursor.execute("SELECT date, name, type, category, item, amount FROM expenses")
@@ -137,6 +136,6 @@ def dashboard():
         insights=insights
     )
 
-# 🚀 RUN APP
+# 🚀 RUN
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0")
+    app.run()

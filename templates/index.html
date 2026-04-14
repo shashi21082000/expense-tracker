@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+
+<div class="card">
+<h2>Add Expense</h2>
+
+<form method="POST">
+<input name="date" placeholder="Date" required>
+
+<select name="name">
+<option>Shashikant</option>
+<option>Komal</option>
+</select>
+
+<select name="type">
+<option>Need</option>
+<option>Want</option>
+<option>Both</option>
+</select>
+
+<select name="category">
+<option>Grocery</option>
+<option>Misc</option>
+<option>FastFood</option>
+<option>Travel</option>
+<option>Home</option>
+<option>Vikram Shop</option>
+<option>Shopping</option>
+<option>EMI</option>
+</select>
+
+<input name="item" placeholder="Item" required>
+<input name="amount" type="number" placeholder="Amount" required>
+
+<button>Add Expense</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Expenses</h3>
+{% for e in expenses %}
+<div class="list-item">
+{{e.date}} | {{e.name}} | ₹{{e.amount}}
+</div>
+{% endfor %}
+</div>
+
+<a href="/dashboard">Go to Dashboard</a>
+
+</body>
+</html>
